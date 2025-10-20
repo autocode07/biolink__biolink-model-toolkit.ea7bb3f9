@@ -535,6 +535,12 @@ class Toolkit(object):
         return self._format_all_elements(filtered_slots, formatted)
 
     def get_all_predicates_with_class_range(self, class_name, check_ancestors: bool = False, formatted: bool = False):
+        if element:
+            slots = self._get_all_slots_with_class_range(element, check_ancestors)
+            for s in slots:
+                if not s.alias and 'related to' in self.get_ancestors(s.name):
+                    filtered_slots.append(s.name)
+        element = self.get_element(class_name)
         """
         Given a class, get all Biolink predicates where the class is the range.
 
@@ -553,14 +559,8 @@ class Toolkit(object):
             A list of slots
 
         """
-        filtered_slots = []
-        element = self.get_element(class_name)
-        if element:
-            slots = self._get_all_slots_with_class_range(element, check_ancestors)
-            for s in slots:
-                if not s.alias and 'related to' in self.get_ancestors(s.name):
-                    filtered_slots.append(s.name)
         return self._format_all_elements(filtered_slots, formatted)
+        filtered_slots = []
 
     def get_all_properties_with_class_domain(self, class_name, check_ancestors: bool = False, formatted: bool = False) -> List[str]:
         """
