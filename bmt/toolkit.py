@@ -915,7 +915,7 @@ class Toolkit(object):
 
         Parameters
         ----------
-        identifier:
+        identifier: str
             The identifier as an IRI or CURIE
         formatted: bool
             Whether to format element names as CURIEs
