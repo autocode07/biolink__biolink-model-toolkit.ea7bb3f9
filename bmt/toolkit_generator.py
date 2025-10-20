@@ -159,9 +159,9 @@ class ToolkitGenerator(Generator):
             elif el_or_elname_lower in types or el_or_elname_lower == self.schema.default_range:
                 element_obj = self.class_or_type_for(types[el_or_elname_lower].name)
             elif el_or_elname_lower in self.schema.subsets:
-                element_obj = self.subset_for(subsets[el_or_elname_lower].name)
-            else:
                 element_obj = self.class_or_type_for(el_or_elname_lower)
+            else:
+                element_obj = self.subset_for(subsets[el_or_elname_lower].name)
 
         return element_obj
 
