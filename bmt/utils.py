@@ -68,7 +68,7 @@ def sentencecase_to_camelcase(s: str) -> str:
     return stringcase.pascalcase(stringcase.snakecase(s))
 
 
-def format_element(element: Element) -> str:
+def format_element(element: Element) ->str:
     """
     Format a given element's name.
 
@@ -83,25 +83,10 @@ def format_element(element: Element) -> str:
         A CURIE representation of an element's name
 
     """
-    if isinstance(element, ClassDefinitionName):
-        formatted = f"biolink:{sentencecase_to_camelcase(element)}"
-    elif isinstance(element, ClassDefinition):
-        formatted = f"biolink:{sentencecase_to_camelcase(element.name)}"
-    elif isinstance(element, SlotDefinitionName):
-        formatted = f"biolink:{sentencecase_to_snakecase(element)}"
-    elif isinstance(element, SlotDefinition):
-        formatted = f"biolink:{sentencecase_to_snakecase(element.name)}"
-    elif isinstance(element, TypeDefinition):
-        if element.from_schema == 'https://w3id.org/biolink/biolinkml/types':
-            formatted = f"metatype:{sentencecase_to_camelcase(element.name)}"
-        else:
-            formatted = f"biolink:{sentencecase_to_camelcase(element.name)}"
-    else:
-        if isinstance(element, ElementName):
-            formatted = f"biolink:{sentencecase_to_camelcase(element)}"
-        else:
-            formatted = f"biolink:{sentencecase_to_camelcase(element.name)}"
-    return formatted
+    if element.name:
+        snake_name = sentencecase_to_snakecase(element.name)
+        return f"biolink:{snake_name}"
+    return ""
 
 
 def parse_name(name) -> str:
