@@ -930,7 +930,8 @@ class Toolkit(object):
         return self._format_all_elements(mappings, formatted)
 
     @lru_cache(CACHE_SIZE)
-    def get_element_by_related_mapping(self, identifier: str, formatted: bool = False) -> List[str]:
+    def get_element_by_related_mapping(self, identifier: str, formatted: bool=False
+        ) ->List[str]:
         """
         Given an identifier as IRI/CURIE, find a Biolink element that corresponds
         to the given identifier as part of its related_mappings.
@@ -948,8 +949,22 @@ class Toolkit(object):
             A list of Biolink elements that correspond to the given identifier IRI/CURIE
 
         """
-        mappings = self.generator.related_mappings.get(self.generator.namespaces.uri_for(identifier), set())
-        return self._format_all_elements(mappings, formatted)
+        matching_elements = []
+    
+        # Iterate through all elements in the toolkit
+        for element_name, element in self.all_elements().items():
+            # Check if the element has related_mappings
+            if hasattr(element, 'related_mappings') and element.related_mappings:
+                # Check if the identifier is in the related_mappings
+                if identifier in element.related_mappings:
+                    if formatted:
+                        # Format as CURIE if requested
+                        formatted_name = self.format_element(element_name)
+                        matching_elements.append(formatted_name)
+                    else:
+                        matching_elements.append(element_name)
+    
+        return matching_elements
 
     @lru_cache(CACHE_SIZE)
     def get_element_by_narrow_mapping(self, identifier: str, formatted: bool = False) -> List[str]:
