@@ -562,7 +562,8 @@ class Toolkit(object):
                     filtered_slots.append(s.name)
         return self._format_all_elements(filtered_slots, formatted)
 
-    def get_all_properties_with_class_domain(self, class_name, check_ancestors: bool = False, formatted: bool = False) -> List[str]:
+    def get_all_properties_with_class_domain(self, class_name, check_ancestors:
+        bool=False, formatted: bool=False) ->List[str]:
         """
         Given a class, get all Biolink properties where the class is the domain.
 
