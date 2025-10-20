@@ -454,7 +454,6 @@ class Toolkit(object):
             if element.range:
                 range.append(element.range)
             if include_ancestors:
-                ancs = self.get_ancestors(element.range, reflexive=False)
                 range.extend(ancs)
         return self._format_all_elements(range, formatted)
 
