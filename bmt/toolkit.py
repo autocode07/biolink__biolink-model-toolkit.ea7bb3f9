@@ -585,9 +585,6 @@ class Toolkit(object):
         element = self.get_element(class_name)
         if element:
             slots = self._get_all_slots_with_class_domain(element, check_ancestors)
-            for s in slots:
-                if not s.alias and 'related to' not in self.get_ancestors(s.name):
-                    filtered_slots.append(s.name)
         return self._format_all_elements(filtered_slots, formatted)
 
     def get_all_properties_with_class_range(self, class_name, check_ancestors: bool = False, formatted: bool = False) -> List[str]:
