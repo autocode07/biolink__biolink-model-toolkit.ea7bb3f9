@@ -151,28 +151,6 @@ class Toolkit(object):
         return self._format_all_elements(elements, formatted)
 
     @lru_cache(CACHE_SIZE)
-    def get_all_associations(self, formatted: bool = False) -> List[str]:
-        """
-        Get all associations from Biolink Model.
-
-        This method returns a list containing all the classes
-        that are descendants of the class ``association``.
-
-        Parameters
-        ----------
-        formatted: bool
-            Whether to format element names as CURIEs
-
-        Returns
-        -------
-        List[str]
-            A list of elements
-
-        """
-        elements = self.get_descendants('association')
-        return self._format_all_elements(elements, formatted)
-
-    @lru_cache(CACHE_SIZE)
     def get_all_node_properties(self, formatted: bool = False) -> List[str]:
         """
         Get all node properties from Biolink Model.
@@ -392,43 +370,6 @@ class Toolkit(object):
                 element = self.get_element(name.replace('_', ' '))
         return element
 
-    def get_slot_domain(self, slot_name, include_ancestors: bool = False, formatted: bool = False) -> List[str]:
-        """
-        Get the domain for a given slot.
-
-        Parameters
-        ----------
-        slot_name: str
-            The name or alias of a slot in the Biolink Model
-        include_ancestors: bool
-            Whether or not to include ancestors of the domain class
-        formatted: bool
-            Whether to format element names as CURIEs
-
-        Returns
-        -------
-        List[str]
-            The domain for a given slot
-
-        """
-        slot_domain = []
-        domain_classes = set()
-        element = self.get_element(slot_name)
-        if element:
-            if element.domain:
-                domain_classes.add(element.domain)
-                if include_ancestors:
-                    slot_domain.extend(self.get_ancestors(element.domain, reflexive=True))
-                else:
-                    slot_domain.append(element.domain)
-            for d in element.domain_of:
-                if d not in domain_classes:
-                    if include_ancestors:
-                        slot_domain.extend(self.get_ancestors(d, reflexive=True))
-                    else:
-                        slot_domain.append(d)
-        return self._format_all_elements(slot_domain, formatted)
-
     def get_slot_range(self, slot_name, include_ancestors: bool = False, formatted: bool = False) -> List[str]:
         """
         Get the range for a given slot.
@@ -585,34 +526,6 @@ class Toolkit(object):
         element = self.get_element(class_name)
         if element:
             slots = self._get_all_slots_with_class_domain(element, check_ancestors)
-            for s in slots:
-                if not s.alias and 'related to' not in self.get_ancestors(s.name):
-                    filtered_slots.append(s.name)
-        return self._format_all_elements(filtered_slots, formatted)
-
-    def get_all_properties_with_class_range(self, class_name, check_ancestors: bool = False, formatted: bool = False) -> List[str]:
-        """
-        Given a class, get all Biolink properties where the class is the range.
-
-        Parameters
-        ----------
-        class_name: str
-            The name or alias of a class in the Biolink Model
-        check_ancestors: bool
-            Whether or not to lookup slots that include ancestors of the given class as its range
-        formatted: bool
-            Whether to format element names as CURIEs
-
-        Returns
-        -------
-        List[str]
-            A list of slots
-
-        """
-        filtered_slots = []
-        element = self.get_element(class_name)
-        if element:
-            slots = self._get_all_slots_with_class_range(element, check_ancestors)
             for s in slots:
                 if not s.alias and 'related to' not in self.get_ancestors(s.name):
                     filtered_slots.append(s.name)
@@ -908,50 +821,6 @@ class Toolkit(object):
         return self._format_all_elements(mappings, formatted)
 
     @lru_cache(CACHE_SIZE)
-    def get_element_by_close_mapping(self, identifier: str, formatted: bool = False) -> List[str]:
-        """
-        Given an identifier as IRI/CURIE, find a Biolink element that corresponds
-        to the given identifier as part of its close_mappings.
-
-        Parameters
-        ----------
-        identifier:
-            The identifier as an IRI or CURIE
-        formatted: bool
-            Whether to format element names as CURIEs
-
-        Returns
-        -------
-        List[str]
-            A list of Biolink elements that correspond to the given identifier IRI/CURIE
-
-        """
-        mappings = self.generator.close_mappings.get(self.generator.namespaces.uri_for(identifier), set())
-        return self._format_all_elements(mappings, formatted)
-
-    @lru_cache(CACHE_SIZE)
-    def get_element_by_related_mapping(self, identifier: str, formatted: bool = False) -> List[str]:
-        """
-        Given an identifier as IRI/CURIE, find a Biolink element that corresponds
-        to the given identifier as part of its related_mappings.
-
-        Parameters
-        ----------
-        identifier: str
-            The identifier as an IRI or CURIE
-        formatted: bool
-            Whether to format element names as CURIEs
-
-        Returns
-        -------
-        List[str]
-            A list of Biolink elements that correspond to the given identifier IRI/CURIE
-
-        """
-        mappings = self.generator.related_mappings.get(self.generator.namespaces.uri_for(identifier), set())
-        return self._format_all_elements(mappings, formatted)
-
-    @lru_cache(CACHE_SIZE)
     def get_element_by_narrow_mapping(self, identifier: str, formatted: bool = False) -> List[str]:
         """
         Given an identifier as IRI/CURIE, find a Biolink element that corresponds
@@ -1066,10 +935,6 @@ class Toolkit(object):
     def children(self, name: str) -> List[str]:
         return self.get_children(name)
 
-    @deprecation.deprecated(deprecated_in='0.2.0', removed_in='1.0', details='Use get_parent method instead')
-    def parent(self, name: str) -> Optional[str]:
-        return self.get_parent(name)
-
     @deprecation.deprecated(deprecated_in='0.1.1', removed_in='1.0', details='Use is_predicate method instead')
     def is_edgelabel(self, name: str) -> bool:
         return self.is_predicate(name)
@@ -1077,7 +942,3 @@ class Toolkit(object):
     @deprecation.deprecated(deprecated_in='0.1.1', removed_in='1.0', details='Use get_all_elements_by_mapping method instead')
     def get_all_by_mapping(self, uriorcurie: str) -> List[str]:
         return self.get_all_elements_by_mapping(uriorcurie)
-
-    @deprecation.deprecated(deprecated_in='0.1.1', removed_in='1.0', details='Use get_element_by_mapping method instead')
-    def get_by_mapping(self, uriorcurie: str) -> Optional[str]:
-        return self.get_element_by_mapping(uriorcurie)
