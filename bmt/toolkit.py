@@ -412,7 +412,6 @@ class Toolkit(object):
 
         """
         slot_domain = []
-        domain_classes = set()
         element = self.get_element(slot_name)
         if element:
             if element.domain:
