@@ -14,7 +14,7 @@ REMOTE_PATH = 'https://raw.githubusercontent.com/biolink/biolink-model/1.6.0/bio
 CACHE_SIZE = 1024
 
 
-class Toolkit(object):
+class Toolkit():
     """
     Provides a series of methods for performing lookups on the Biolink Model
 
