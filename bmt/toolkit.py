@@ -667,14 +667,22 @@ class Toolkit(object):
 
         """
         slots = []
-        for k, v in self.generator.schema.slots.items():
+    
+        # Get all slots from the schema
+        for slot_name, slot in self.schema.slots.items():
+            slot_element = slot
+        
+            # Check if the element is directly in the domain
+            if slot_element.domain == element.name:
+                slots.append(slot_element)
+                continue
+            
+            # If check_ancestors is True, also check if any ancestors are in the domain
             if check_ancestors:
-                if v.domain == element.name or v.domain in self.get_ancestors(element.name) \
-                        or element.name in v.domain_of or any(v.domain_of) in self.get_ancestors(element.name):
-                    slots.append(v)
-            else:
-                if element.name == v.domain or element.name in v.domain_of:
-                    slots.append(v)
+                ancestors = self._get_ancestors(element)
+                if slot_element.domain in [ancestor.name for ancestor in ancestors]:
+                    slots.append(slot_element)
+    
         return slots
 
     def _get_all_slots_with_class_range(self, element: Element, check_ancestors: bool) -> List[Element]:
