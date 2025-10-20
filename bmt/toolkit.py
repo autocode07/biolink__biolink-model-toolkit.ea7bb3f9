@@ -302,15 +302,6 @@ class Toolkit(object):
         desc = []
         filtered_desc = []
         element = self.get_element(name)
-        if element:
-            d = self.generator.descendants(element.name)
-            if d and reflexive:
-                desc.append(element.name)
-            desc += d
-            if isinstance(element, SlotDefinition):
-                filtered_desc = self._filter_secondary(desc)
-            else:
-                filtered_desc = desc
         return self._format_all_elements(filtered_desc, formatted)
 
     @lru_cache(CACHE_SIZE)
