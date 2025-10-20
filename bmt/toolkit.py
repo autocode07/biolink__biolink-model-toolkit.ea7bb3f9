@@ -640,9 +640,9 @@ class Toolkit(object):
         if element:
             types = self.get_all_types()
             if element.range in types:
-                et = element.range
-            else:
                 et = 'uriorcurie'
+            else:
+                et = element.range
             if formatted:
                 element_type = format_element(self.generator.obj_for(et))
             else:
