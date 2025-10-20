@@ -831,21 +831,75 @@ class Toolkit(object):
 
         """
         if most_specific:
-            mappings = self._get_element_by_mapping(identifier)
+            # Get the most specific mapping in order of specificity
+            mappings = self.generator.mappings.get(self.generator.namespaces.uri_for(identifier), set())
+            if not mappings:
+                exact = set(self.get_element_by_exact_mapping(identifier))
+                mappings.update(exact)
+            if not mappings:
+                close = set(self.get_element_by_close_mapping(identifier))
+                mappings.update(close)
+            if not mappings:
+                related = set(self.get_element_by_related_mapping(identifier))
+                mappings.update(related)
+            if not mappings:
+                narrow = set(self.get_element_by_narrow_mapping(identifier))
+                mappings.update(narrow)
+            if not mappings:
+                broad = set(self.get_element_by_broad_mapping(identifier))
+                mappings.update(broad)
+        
+            if mappings:
+                # Return the first mapping found
+                result = list(mappings)[0]
+                if formatted:
+                    return format_element(self.generator.obj_for(result))
+                else:
+                    return result
+            return None
         else:
-            mappings = self.get_all_elements_by_mapping(identifier)
-        if mappings:
-            ancestors: List[List[str]] = []
-            for m in mappings:
-                ancestors.append([x for x in self.get_ancestors(m)[::-1] if x in mappings])
-            common_ancestors = reduce(lambda s, l: s.intersection(set(l)), ancestors[1:], set(ancestors[0]))
-            for a in ancestors[0]:
-                if a in common_ancestors:
-                    if formatted:
-                        element = format_element(self.generator.obj_for(a))
+            # Get all mappings and find their common ancestor
+            all_mappings = self.get_all_elements_by_mapping(identifier)
+            if not all_mappings:
+                return None
+        
+            if len(all_mappings) == 1:
+                result = all_mappings[0]
+            else:
+                # Find common ancestor of all mappings
+                ancestors_sets = []
+                for mapping in all_mappings:
+                    ancestors = set(self.get_ancestors(mapping, reflexive=True))
+                    ancestors_sets.append(ancestors)
+            
+                if ancestors_sets:
+                    # Find intersection of all ancestor sets (common ancestors)
+                    common_ancestors = ancestors_sets[0]
+                    for ancestor_set in ancestors_sets[1:]:
+                        common_ancestors = common_ancestors.intersection(ancestor_set)
+                
+                    if common_ancestors:
+                        # Find the most specific common ancestor (the one with the most descendants)
+                        most_specific_ancestor = None
+                        min_descendants = float('inf')
+                    
+                        for ancestor in common_ancestors:
+                            descendants = self.get_descendants(ancestor, reflexive=False)
+                            if len(descendants) < min_descendants:
+                                min_descendants = len(descendants)
+                                most_specific_ancestor = ancestor
+                    
+                        result = most_specific_ancestor
                     else:
-                        element = a
-                    return element
+                        # No common ancestor found, return the first mapping
+                        result = all_mappings[0]
+                else:
+                    result = all_mappings[0]
+        
+            if formatted:
+                return format_element(self.generator.obj_for(result))
+            else:
+                return result
 
     @lru_cache(CACHE_SIZE)
     def _get_element_by_mapping(self, identifier: str) -> List[str]:
